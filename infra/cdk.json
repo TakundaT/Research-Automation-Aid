@@ -1,0 +1,9 @@
+{
+  "app": "python3 app.py",
+  "context": {
+    "llmModelId": "us.anthropic.claude-sonnet-4-20250514-v1:0",
+    "embedModelId": "amazon.titan-embed-text-v2:0",
+    "minAcu": 0,
+    "enableCanary": "true"
+  }
+}

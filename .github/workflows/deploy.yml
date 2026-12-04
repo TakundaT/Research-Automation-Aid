@@ -1,0 +1,61 @@
+name: Deploy
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  id-token: write   # GitHub OIDC -> AWS IAM role, no long-lived keys
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    # Only deploy after CI passes on main, and only once AWS is configured for the repo.
+    if: >-
+      vars.AWS_DEPLOY_ROLE_ARN != '' &&
+      (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION || 'us-east-1' }}
+      - name: Build backend package
+        run: ./scripts/build_backend.sh
+      - name: Build frontend
+        working-directory: frontend
+        run: npm ci && npm run build
+      - name: Install CDK
+        run: pip install -r infra/requirements.txt && npm install -g aws-cdk
+      - name: Deploy
+        working-directory: infra
+        env:
+          CDK_DEFAULT_REGION: ${{ vars.AWS_REGION || 'us-east-1' }}
+        run: |
+          ARGS=""
+          if [ -n "${{ vars.ALARM_EMAIL }}" ]; then ARGS="$ARGS -c alarmEmail=${{ vars.ALARM_EMAIL }}"; fi
+          if [ -n "${{ vars.LLM_MODEL_ID }}" ]; then ARGS="$ARGS -c llmModelId=${{ vars.LLM_MODEL_ID }}"; fi
+          cdk deploy --require-approval never --outputs-file outputs.json $ARGS
+      - name: Smoke test
+        run: |
+          API=$(python -c "import json;print(json.load(open('infra/outputs.json'))['ResearchAutomationAid']['ApiUrl'])")
+          for i in 1 2 3 4 5; do curl -fsS "$API/health" && exit 0; sleep 5; done; exit 1

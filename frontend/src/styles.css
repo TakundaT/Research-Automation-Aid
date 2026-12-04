@@ -1,0 +1,58 @@
+:root {
+  --bg: #f7f6f2;
+  --card: #ffffff;
+  --ink: #1d1f23;
+  --muted: #6b6f76;
+  --line: #e4e2dc;
+  --accent: #1f5f8b;
+  --ok: #2e7d4f;
+  --warn: #a35a00;
+  --bad: #b3261e;
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  line-height: 1.5;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+a { color: var(--accent); }
+
+.shell { max-width: 880px; margin: 0 auto; padding: 24px 20px 64px; }
+header { display: flex; flex-direction: column; gap: 2px; margin-bottom: 28px; }
+.brand { font-weight: 700; font-size: 1.15rem; text-decoration: none; color: var(--ink); }
+.tagline, .muted { color: var(--muted); }
+.small { font-size: 0.85rem; }
+
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; margin: 16px 0; }
+.drop { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 36px; border-style: dashed; cursor: pointer; text-align: center; }
+.drop:hover { border-color: var(--accent); }
+.drop.busy { opacity: 0.6; pointer-events: none; }
+
+.gate { max-width: 380px; display: flex; flex-direction: column; gap: 10px; }
+input { padding: 9px 11px; border: 1px solid var(--line); border-radius: 7px; font: inherit; }
+button { padding: 9px 14px; border: 0; border-radius: 7px; background: var(--accent); color: white; font: inherit; cursor: pointer; }
+button:disabled { opacity: 0.5; cursor: default; }
+
+.list { list-style: none; padding: 0; margin: 0; }
+.list li { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.list li a { flex: 1; }
+
+.pill { font-size: 0.75rem; padding: 2px 8px; border-radius: 99px; background: var(--line); color: var(--muted); text-transform: capitalize; }
+.pill.complete { background: #e3f1e8; color: var(--ok); }
+.pill.failed { background: #f8e3e1; color: var(--bad); }
+.pill.processing, .pill.extracting, .pill.uploading { background: #e6eef5; color: var(--accent); }
+
+.back { display: inline-block; margin-bottom: 8px; text-decoration: none; }
+.title-row { display: flex; align-items: center; gap: 12px; }
+.title-row h1 { font-size: 1.45rem; margin: 0; }
+section h2 { font-size: 1.05rem; margin: 0 0 6px; }
+
+.claims { padding-left: 20px; margin: 12px 0 0; }
+.claims li { margin-bottom: 14px; }
+blockquote { margin: 4px 0; padding: 4px 10px; border-left: 3px solid var(--line); color: #3c4048; font-style: italic; }
+.page { display: inline-block; font-weight: 600; text-decoration: none; background: #e6eef5; padding: 0 7px; border-radius: 5px; margin-right: 6px; }
+.unverified blockquote { border-left-color: var(--warn); }
+.warn { color: var(--warn); }
+.error { color: var(--bad); }
+.error-card { border-color: #f0c4bf; }
